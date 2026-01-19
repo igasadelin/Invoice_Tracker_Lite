@@ -6,3 +6,46 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+
+  clients  Client[]
+  invoices Invoice[]
+}
+
+model Client {
+  id     String @id @default(cuid())
+  name   String
+  userId String
+
+  user     User      @relation(fields: [userId], references: [id])
+  invoices Invoice[]
+
+  @@index([userId])
+}
+
+model Invoice {
+  id      String        @id @default(cuid())
+  amount  Int
+  dueDate DateTime
+  status  InvoiceStatus @default(UNPAID)
+
+  userId   String
+  clientId String
+
+  user   User   @relation(fields: [userId], references: [id])
+  client Client @relation(fields: [clientId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([clientId])
+}
+
+enum InvoiceStatus {
+  UNPAID
+  PAID
+}
